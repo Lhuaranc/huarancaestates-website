@@ -495,7 +495,10 @@
               <div style="margin-top:24px;">
                 <div class="thanks" id="winery-thanks" hidden>
                   <span class="badge"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
-                  <p data-i18n="formThanks">You're on the list — thank you! We'll be in touch.</p>
+                  <div>
+                    <p data-i18n="formThanks">Almost done — tap Send in your email to complete joining the winery list. No email app? Use the text option below.</p>
+                    <p style="margin-top:12px;"><a class="btn btn-outline-navy btn-auto" id="winery-text-fallback" href="sms:+12402840046"><span data-i18n="formTextFallback">Send by text instead</span></a></p>
+                  </div>
                 </div>
                 <form id="winery-form" novalidate>
                   <div class="field">
@@ -514,7 +517,7 @@
                   </div>
                   <button class="btn btn-gold btn-auto" type="submit" id="winery-submit">
                     <svg class="icon" aria-hidden="true"><use href="#i-wine"/></svg>
-                    <span data-i18n="formSubmit">Join the list</span>
+                    <span data-i18n="formSubmit">Join by email</span>
                   </button>
                 </form>
                 <p class="list-count" id="list-count">Be the first to join the list.</p>
@@ -616,8 +619,9 @@
           wineryIntro: "Our long-term dream is to buy land and start a winery. It's not open yet — but we're gathering the people who want to be part of it from the beginning. Leave your name and we'll keep you posted as it grows.",
           formName: "Your name", formContact: "Phone or email",
           formNote: "Anything you'd like us to know? (optional)",
-          formSubmit: "Join the list",
-          formThanks: "You're on the list — thank you! We'll be in touch.",
+          formSubmit: "Join by email",
+          formThanks: "Almost done — tap Send in your email to complete joining the winery list. No email app? Use the text option below.",
+          formTextFallback: "Send by text instead",
           formNameError: "Please add your name.",
           formContactError: "Please add a phone number or email so we can reach you.",
           listEmpty: "Be the first to join the list.",
@@ -663,8 +667,9 @@
           wineryIntro: "Nuestro sueño a largo plazo es comprar tierra y abrir una bodega de vinos. Todavía no está abierta, pero estamos juntando a las personas que quieren ser parte desde el principio. Deja tu nombre y te mantendremos al tanto.",
           formName: "Tu nombre", formContact: "Teléfono o correo electrónico",
           formNote: "¿Algo que quieras contarnos? (opcional)",
-          formSubmit: "Unirme a la lista",
-          formThanks: "Ya estás en la lista, ¡gracias! Te avisaremos.",
+          formSubmit: "Unirme por correo",
+          formThanks: "Casi listo: toca Enviar en tu correo para completar tu registro en la lista del vino. ¿No tienes app de correo? Usa la opción de texto abajo.",
+          formTextFallback: "Enviar por texto",
           formNameError: "Por favor escribe tu nombre.",
           formContactError: "Por favor escribe un teléfono o correo para poder contactarte.",
           listEmpty: "Sé la primera persona en unirte a la lista.",
@@ -725,10 +730,27 @@
           errContact.textContent = t.formContactError; errContact.hidden = false; ok = false;
         } else { errContact.hidden = true; }
         if (!ok) return;
-        listCount += 1;
+        var note = document.getElementById("winery-note").value.trim();
+        var lines = [
+          "Hello Huaranca Estates,",
+          "",
+          "Please add me to the Huaranca Winery list.",
+          "",
+          "Name: " + name,
+          "Phone or email: " + contact
+        ];
+        if (note) lines.push("Note: " + note);
+        lines.push("", "Source: huarancaestates.com");
+        var body = lines.join("\n");
+        document.getElementById("winery-text-fallback").href =
+          "sms:+12402840046?&body=" + encodeURIComponent(body);
         form.hidden = true;
         document.getElementById("winery-thanks").hidden = false;
-        document.getElementById("list-count").textContent = listCountText();
+        document.getElementById("list-count").hidden = true;
+        window.location.href =
+          "mailto:Lucho.Huaranca@gmail.com?subject=" +
+          encodeURIComponent("Huaranca Winery List") +
+          "&body=" + encodeURIComponent(body);
       });
     </script>
   </body>
